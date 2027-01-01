@@ -2,6 +2,8 @@
 name = "master-duel-card-tracker"
 version = "0.9.0"
 description = "Offline Master Duel card collection recorder (screen capture only)"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.11,<3.14"
 dependencies = ["numpy>=2", "opencv-python-headless>=4.10", "pillow>=11", "pywebview>=6"]
 

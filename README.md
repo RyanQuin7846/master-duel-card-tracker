@@ -114,7 +114,11 @@ uv run python -m mdtool --replay <截图文件夹>
 - 卡图和卡片数据库：[YGOPro3](https://github.com/jwyxym/YGOPro3)
 - 投入率：[Master Duel Meta](https://www.masterduelmeta.com/)
 
-卡图和卡名的版权归各自权利人，本仓库不包含它们。
+## 许可证
+
+代码以 [MIT 许可证](LICENSE) 发布：可以自由使用、修改和再分发，保留版权和许可声明即可，不提供任何担保。
+
+许可证只适用于本项目自己的代码。卡图和卡名的版权归各自权利人，本仓库不包含它们；发布包里的第三方组件各有许可证，见其中的 `THIRD-PARTY-LICENSES.txt`。
 
 ## English
 

@@ -81,6 +81,7 @@ def main():
         f.unlink()
     for guide in ("使用说明.txt", "使い方.txt", "README.txt"):
         shutil.copy(ROOT / "packaging" / guide, OUT)
+    shutil.copy(ROOT / "LICENSE", OUT / "LICENSE.txt")
     licenses(OUT / "THIRD-PARTY-LICENSES.txt")
 
     models = {f.name for f in (OUT / "_internal" / "mdtool" / "models").iterdir()}
