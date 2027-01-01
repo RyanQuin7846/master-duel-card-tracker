@@ -288,3 +288,14 @@ def test_recording_cut_short_asks_about_no_missing_cards(tmp_path, library):
     app.store.save([{"card": 44001993, "rarity": "UR", "count": 1}])
     assert finish(app, library, "stopped")["saved"]
     assert app.last_save()["missing"] == [] and not app.last_save()["whole"] and len(app.store.all()) == 4
+
+
+def test_count_is_learned_once_it_is_saved(tmp_path, library, monkeypatch):
+    app, learned = App(tmp_path), []
+    monkeypatch.setattr(app.counter, "learn", lambda img, n: learned.append(n))
+    finish(app, library, "finished", count_ok=False, count_img=np.zeros((24, 22), np.uint8))
+    for n in (2, 3, 4, 3):  # the arrows of the number field
+        app.edit(0, count=n)
+    assert learned == [] and app.review[0]["count"] == 3
+    app.save()
+    assert learned == [3]

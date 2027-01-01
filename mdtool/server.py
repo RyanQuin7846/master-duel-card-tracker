@@ -34,7 +34,8 @@ class App:
         self.data.mkdir(parents=True, exist_ok=True)
         self.lock = threading.RLock()
         self.store = Store(self.data / "collection.db")
-        self.counter = Counter(MODELS / "digits.npz", self.data / "digits_user.npz")
+        # digits_user.npz, used up to 0.8.1, holds wrong answers and is ignored.
+        self.counter = Counter(MODELS / "digits.npz", self.data / "digits_learned.npz")
         self.finishes = FinishReader(MODELS / "finish.npz")
         self.panels = PanelReader(MODELS / "panel_digits.npz")
         self.check = None  # progress of the running or last dismantle check
@@ -388,8 +389,7 @@ class App:
             if count is not None:
                 if not 1 <= count <= 999:
                     raise ValueError(tr("张数应在 1 到 999 之间"))
-                if t["count_img"] is not None and (count != t["count"] or not t["count_ok"]):
-                    self.counter.learn(t["count_img"], count)
+                t.setdefault("count_read", (t["count"], t["count_ok"]))
                 t["count"], t["count_ok"] = count, True
 
     def save(self):
@@ -397,6 +397,9 @@ class App:
             if not self.review:
                 raise ValueError(tr("没有可保存的结果"))
             n = self.store.save(self.review)
+            for t in self.review:  # only now are the numbers final
+                if t.get("count_read", (t["count"], True)) != (t["count"], True) and t["count_img"] is not None:
+                    self.counter.learn(t["count_img"], t["count"])
             self._set_last({"time": datetime.now().isoformat(" ", "seconds"), "cards": n, "whole": self.whole,
                             "missing": self.store.missing(self.review) if self.whole else []})
             self.review = self.scan = None

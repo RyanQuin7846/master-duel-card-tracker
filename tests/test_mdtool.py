@@ -89,6 +89,16 @@ def test_correction_is_learned(tmp_path):
     assert vision.Counter(HERE.parent / "mdtool" / "models" / "digits.npz", user).read([img]) == (12, True)
 
 
+def test_only_the_last_answer_for_a_picture_counts(tmp_path):
+    user, digits = tmp_path / "user.npz", HERE.parent / "mdtool" / "models" / "digits.npz"
+    img = np.random.default_rng(0).integers(0, 255, (24, 22), np.uint8)
+    c = vision.Counter(digits, user)
+    c.learn(img, 3)
+    assert c.read([img]) == (3, True)
+    c.learn(img, 4)
+    assert c.read([img]) == (4, True) and vision.Counter(digits, user).read([img]) == (4, True)
+
+
 def test_store_complete_and_partial(tmp_path):
     s = Store(tmp_path / "c.db")
     item = lambda c, r, n: {"card": c, "rarity": r, "count": n}

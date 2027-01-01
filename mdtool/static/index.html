@@ -53,7 +53,7 @@ th:first-child,td:first-child{padding-left:20px}th:last-child,td:last-child{padd
 tbody tr:hover{background:#ffffff0d}
 td img{display:block}td .pic{width:44px}td .shot{height:64px}td .num{height:34px}
 .name small{display:block;color:var(--dim)}
-.tag{display:inline-block;min-width:38px;text-align:center;padding:0 7px 0 11px;font-size:12px;line-height:19px;font-weight:700;color:#fff;clip-path:polygon(7px 0,100% 0,100% 100%,0 100%)}
+.done{color:var(--go);font-size:13px;font-weight:600}.tag{display:inline-block;min-width:38px;text-align:center;padding:0 7px 0 11px;font-size:12px;line-height:19px;font-weight:700;color:#fff;clip-path:polygon(7px 0,100% 0,100% 100%,0 100%)}
 .UR{background:linear-gradient(90deg,#5a1fd0,#b04bff)}.SR{background:linear-gradient(90deg,#e07800,#ffc23c);color:#2a1700}
 .flag{color:var(--warn);font-size:13px}
 td input[type=number]{width:72px}
@@ -180,7 +180,7 @@ const nm=x=>ORDER.map(k=>x[k]).find(Boolean)||x.card||'',sub=x=>x[ORDER[1]]===nm
  for(const e of document.querySelectorAll('[aria-label],[placeholder],[title]'))for(const a of['aria-label','placeholder','title'])if(e.hasAttribute(a))e.setAttribute(a,T(e.getAttribute(a)));
  document.title=T(document.title);$('#lang').value=LANG.slice(0,2)}
 $('#lang').onchange=async e=>{await fetch('/api/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({language:e.target.value})});location.reload()};
-let last=null,ended=false,review=[],col=[],shown=200,hadReview=0;
+let last=null,ended=false,editing=Promise.resolve(),review=[],col=[],shown=200,hadReview=0;
 async function api(path,body){const r=await fetch('/api/'+path,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json();if(!r.ok)throw Error(j.error||r.status);return j}
 function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,4000)}
 const act=f=>async(...a)=>{try{await f(...a)}catch(e){toast(e.message)}};
@@ -228,22 +228,25 @@ $('#start').onclick=act(async()=>{ended=false;await api('start',{auto:$('#auto')
 $('#stop').onclick=act(async()=>{$('#stop').disabled=true;const r=await api('stop',{});if(r.found)tab('rev');toast(r.saved?T('已自动保存'):r.found?T('有几处需要你确认'):T('没有读到卡片'))});
 async function loadReview(){const r=await api('review');review=r.items;$('#revmain').hidden=!review.length;last=review.length?null:await api('last');$('#lastmain').hidden=!last;$('#revempty').hidden=review.length>0||!!last;if(last)drawLast();if(!review.length)return;
  $('#warns').innerHTML=r.warnings.map(w=>`<div class="note">${esc(w)}</div>`).join('');
- $('#onlyflag').checked=review.some(bad);drawReview()}
-const bad=x=>!x.card_ok||!x.count_ok||!x.finish_ok,KIND={normal:T('原画'),over:T('超框'),alt:T('异画')},FIN={basic:T('普卡'),shiny:T('闪卡'),royal:T('皇家')};
-function drawReview(){const f=review.filter(bad).length,list=$('#onlyflag').checked?review.filter(bad):review;
- $('#revsum').textContent=T('共 {0} 格，{1} 格存疑',review.length,f);
+ $('#onlyflag').checked=review.some(bad);touched.clear();drawReview()}
+const touched=new Set(),bad=x=>!x.card_ok||!x.count_ok||!x.finish_ok,KIND={normal:T('原画'),over:T('超框'),alt:T('异画')},FIN={basic:T('普卡'),shiny:T('闪卡'),royal:T('皇家')};
+const nameCell=x=>`${esc(nm(x))}<small>${esc(sub(x))}</small>${x.card_ok?'':`<span class="flag">${T('卡名存疑')} </span>`}${x.count_ok?'':`<span class="flag">${T('张数存疑')} </span>`}${x.finish_ok?'':`<span class="flag">${T('加工存疑')} </span>`}${bad(x)?`<button class="okb">${T('没错')}</button>`:touched.has(x.i)?`<span class="done">${T('已确认')}</span>`:''}`;
+const reviewSum=()=>$('#revsum').textContent=T('共 {0} 格，{1} 格存疑',review.length,review.filter(bad).length);
+// Rows changed here stay in the list, so a number can be changed again.
+function drawReview(){const list=$('#onlyflag').checked?review.filter(x=>bad(x)||touched.has(x.i)):review;reviewSum();
  $('#revrows').innerHTML=list.map(x=>`<tr data-i="${x.i}"><td><img class="shot" src="/tile/${x.i}" alt="" loading="lazy"></td><td><img class="pic" src="/pic/${x.art}" alt="" loading="lazy"></td>
- <td class="name">${esc(nm(x))}<small>${esc(sub(x))}</small>${x.card_ok?'':`<span class="flag">${T('卡名存疑')} </span>`}${x.count_ok?'':`<span class="flag">${T('张数存疑')} </span>`}${x.finish_ok?'':`<span class="flag">${T('加工存疑')} </span>`}${bad(x)?`<button class="okb">${T('没错')}</button>`:''}</td>
+ <td class="name">${nameCell(x)}</td>
  <td><span class="tag ${x.rarity}">${x.rarity}</span></td><td class="dim">${KIND[x.kind]}</td><td><select aria-label="${esc(nm(x))} ${T('加工')}">${Object.keys(FIN).map(k=>`<option value="${k}"${k===x.finish?' selected':''}>${FIN[k]}</option>`).join('')}</select></td><td>${x.has_count?`<img class="num" src="/count/${x.i}" alt="" loading="lazy">`:`<span class="dim">${T('没拍到')}</span>`}</td>
  <td><input type="number" min="1" max="999" value="${x.count}" aria-label="${esc(nm(x))} ${T('张数')}"></td><td class="find"><input class="s" placeholder="${T('输入卡名')}" aria-label="${T('更正卡名')}"><ul hidden></ul></td></tr>`).join('')||`<tr><td colspan="9" class="dim">${T('没有存疑的格子，可以直接保存。')}</td></tr>`}
-$('#onlyflag').onchange=drawReview;
+$('#onlyflag').onchange=()=>{touched.clear();drawReview()};
 const item=el=>review.find(x=>x.i===+el.closest('tr').dataset.i);
-async function edit(x,ch){await api('edit',{i:x.i,...ch});await refresh()}
-async function refresh(){const y=scrollY,r=await api('review');review=r.items;drawReview();scrollTo(0,y)}
-$('#revrows').onchange=act(async e=>{if(e.target.type==='number')await edit(item(e.target),{count:+e.target.value});if(e.target.matches('select'))await edit(item(e.target),{finish:e.target.value})});
-$('#revrows').onclick=act(async e=>{const b=e.target.closest('button');if(!b)return;const x=item(b);if(b.className==='okb')await edit(x,{card:x.card,count:x.count,finish:x.finish});else await edit(x,{card:+b.dataset.c})});
+// One at a time and in order: the arrows of a number field send a change per click.
+function edit(x,ch,row){return editing=editing.catch(()=>{}).then(async()=>{await api('edit',{i:x.i,...ch});review=(await api('review')).items;
+ if(row){reviewSum();row.querySelector('.name').innerHTML=nameCell(review.find(r=>r.i===x.i))}else{const y=scrollY;drawReview();scrollTo(0,y)}})}
+$('#revrows').onchange=act(async e=>{if(!e.target.matches('[type=number],select'))return;const x=item(e.target),row=e.target.closest('tr');touched.add(x.i);await edit(x,e.target.type==='number'?{count:+e.target.value}:{finish:e.target.value},row)});
+$('#revrows').onclick=act(async e=>{const b=e.target.closest('button');if(!b)return;const x=item(b);if(b.className==='okb'){touched.delete(x.i);await edit(x,{card:x.card,count:x.count,finish:x.finish})}else{touched.add(x.i);await edit(x,{card:+b.dataset.c})}});
 let st;$('#revrows').oninput=e=>{if(!e.target.matches('.s'))return;clearTimeout(st);const ul=e.target.nextElementSibling;st=setTimeout(act(async()=>{const r=await api('search?q='+encodeURIComponent(e.target.value));ul.hidden=!r.length;ul.innerHTML=r.map(c=>`<li><button data-c="${c.card}">${esc(nm(c))}<br><small class="dim">${esc(sub(c))}</small></button></li>`).join('')}),200)};
-$('#save').onclick=act(async()=>{const f=review.filter(bad).length;
+$('#save').onclick=act(async()=>{await editing;const f=review.filter(bad).length;
  if(f&&!confirm(T('还有 {0} 格存疑，仍要保存吗？',f)))return;await api('save',{});tab('rev');scrollTo(0,0)});
 $('#discard').onclick=act(async()=>{if(confirm(T('丢弃这次识别结果？收藏不会改变。'))){await api('discard',{});tab('rec')}});
 const KINDS={new:T('新增'),more:T('变多'),fewer:T('变少'),finish:T('加工变化'),gone:T('移除')},cnt=v=>v==null?'—':Array.isArray(v)?v.join('/'):T('共 {0} 张',v);

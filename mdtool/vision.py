@@ -129,9 +129,9 @@ def read_frame(img, library):
 class Counter:
     """Nearest-template reader for the owned count. Learns from manual corrections."""
     OK, MARGIN = 0.90, 0.03
-    # 8, 9 and two-digit counts had no samples when this was built. They resemble these
-    # digits most, so a near match here is sent to review rather than trusted.
-    STRICT, LOOKALIKE = 0.96, {"3", "5", "6"}
+    # There are no samples of 9 and of "9+", and few of 8. They resemble these digits most,
+    # so a near match here is sent to review rather than trusted.
+    STRICT, LOOKALIKE = 0.96, {"3", "5", "6", "8"}
 
     def __init__(self, *paths):
         self.user_path = Path(paths[-1])
@@ -177,6 +177,6 @@ class Counter:
 
     def learn(self, img, count):
         g = self._gray(img)
-        self.bank.append((str(count), g))
-        self.user.append((str(count), g))
+        for known in (self.bank, self.user):  # a picture has one right answer
+            known[:] = [(l, i) for l, i in known if not np.array_equal(i, g)] + [(str(count), g)]
         np.savez(self.user_path, labels=[l for l, _ in self.user], images=[i for _, i in self.user])

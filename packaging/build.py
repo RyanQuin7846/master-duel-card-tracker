@@ -85,7 +85,7 @@ def main():
 
     models = {f.name for f in (OUT / "_internal" / "mdtool" / "models").iterdir()}
     personal = [f for f in OUT.rglob("*") if f.suffix in (".db", ".xlsx", ".bak", ".log")
-                or f.name in ("config.json", "digits_user.npz", "index.npz", "meta.json")]
+                or f.name in ("config.json", "digits_user.npz", "digits_learned.npz", "index.npz", "meta.json")]
     if models != ALLOWED_MODELS or personal:
         raise SystemExit(f"打包内容不对：{models} {personal}")
     target = DIST / f"{EXE}-{__version__}-win64.zip"

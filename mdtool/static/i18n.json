@@ -278,5 +278,6 @@
 "版本": ["イラスト", "Art"],
 "游戏「分解可」": ["ゲーム表示", "In game"],
 "导出 JSON": ["JSON に書き出す", "Export to JSON"],
-"导出 Markdown": ["Markdown に書き出す", "Export to Markdown"]
+"导出 Markdown": ["Markdown に書き出す", "Export to Markdown"],
+"已确认": ["確認済み", "Confirmed"]
 }
