@@ -89,7 +89,7 @@ wheels = [
 ]
 
 [[package]]
-name = "masterduel-deck-tool"
+name = "master-dual-card-tracker"
 version = "0.8.1"
 source = { virtual = "." }
 dependencies = [
