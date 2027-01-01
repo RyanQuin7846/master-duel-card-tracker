@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.claude/
+build/
+dist/
+# the collection, settings and downloads
+data/
+*.db
+*.bak
+*.xlsx
+*.log
+# game screenshots and the collection they show, used only by local tests
+tests/frames/
+tests/panels/
+tests/expected.json

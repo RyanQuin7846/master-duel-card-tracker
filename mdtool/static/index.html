@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MD 持有卡记录</title>
+<style>
+/* Follows the look of the game's deck editor. Everything is drawn here; no game files are used. */
+:root{--bg:#07060f;--panel:#06202f;--strip:#202d33;--line:#3b5563;--edge:#8fa0a8;--text:#fff;--dim:#a9bfca;--go:#b5e00c;--go2:#84ad1d;--ink:#131a02;--warn:#ffc04d;--bad:#ff7b72;
+--UR:#8a3dff;--SR:#ff9a1f}
+*{box-sizing:border-box}
+html{scrollbar-color:#aab4b8 #14222b;background:var(--bg)}
+body{margin:0;min-height:100vh;color:var(--text);font:15px/1.6 "Microsoft YaHei UI","Yu Gothic UI",system-ui,sans-serif;
+background:linear-gradient(135deg,transparent 0 58%,#2a446044 58% 68%,transparent 68%),
+radial-gradient(70% 50% at 85% 100%,#3a1160aa,transparent),radial-gradient(60% 40% at 10% 100%,#1b1250aa,transparent),var(--bg);background-attachment:fixed}
+html:lang(ja) body{font-family:"BIZ UDPGothic","Yu Gothic UI","Meiryo UI",system-ui,sans-serif}html:lang(en) body{font-family:"Segoe UI","Yu Gothic UI",system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit}
+header{display:flex;gap:16px;align-items:flex-end;padding:10px 20px 0;background:#0b0d16;border-bottom:2px solid var(--go2);position:sticky;top:0;z-index:5}
+header b{padding-bottom:9px;letter-spacing:.02em;white-space:nowrap}
+nav{flex:1;display:flex;gap:6px;overflow-x:auto}
+nav button{background:linear-gradient(#173445,#0f2838);border:0;border-radius:12px 0 0 0;corner-shape:bevel;color:#dbe7ec;padding:8px 20px 7px;font-weight:600}
+nav button:hover{background:linear-gradient(#21495f,#15384d)}
+nav button[aria-selected=true]{background:linear-gradient(90deg,var(--go2),var(--go) 60%,var(--go2));color:var(--ink)}
+#lang{padding:3px 8px;font-size:13px;margin-bottom:8px}
+main{max-width:1440px;margin:0 auto;padding:22px 20px 40px}
+section{position:relative;padding:18px 20px 24px;border:1px solid var(--edge);
+background:repeating-linear-gradient(#0000 0 2px,#0003 2px 3px),linear-gradient(90deg,#04121b,#0a3047 35% 65%,#04121b)}
+section::before,section::after{content:"";position:absolute;width:12px;height:12px;background:#c9d3d7;pointer-events:none;z-index:4}
+section::before{left:-1px;top:-1px;clip-path:polygon(0 0,100% 0,0 100%)}section::after{right:-1px;top:-1px;clip-path:polygon(0 0,100% 0,100% 100%)}
+h2{font-size:16px;font-weight:600;margin:26px -20px 12px;padding:5px 20px;background:#202d33e6}
+h2::before{content:"";display:inline-block;width:9px;height:13px;margin-right:9px;background:#e8eef0;vertical-align:-1px}
+section>h2:first-child,#setup>h2:first-child{margin-top:-18px}
+button{white-space:nowrap;background:#000;border:1.5px solid #dfe6e9;border-radius:6px 6px 11px 6px;corner-shape:round round bevel round;padding:6px 16px;cursor:pointer;font-weight:600}
+button:hover:not(:disabled){background:#1b2a33;border-color:#fff}button:active:not(:disabled){background:#33464f}
+button:disabled{opacity:.42;cursor:default}
+button.go,#reasons button[aria-pressed=true],td button[aria-pressed=true]{background:radial-gradient(120% 140% at 50% 50%,#8fae06,#a4cd0d 70%,#d3ff2a);color:var(--ink);border-color:#d9ff4a}
+button.go:hover:not(:disabled),#reasons button[aria-pressed=true]:hover{background:#c3ef1f;border-color:#f0ffb0}
+:focus-visible{outline:2px solid var(--go);outline-offset:2px}
+input,select{background:#10181d;border:1.5px solid #8b979c;border-radius:4px;padding:6px 10px}
+input:not([type=checkbox]){background:linear-gradient(#3a4347,#2a3236)}input::placeholder{color:#b3bdc1}
+input[type=checkbox]{width:17px;height:17px;margin:0;accent-color:var(--go)}
+progress{accent-color:var(--go);height:12px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.status{font-size:20px;font-weight:600;margin:18px 0 4px}.dim{color:var(--dim)}
+.note{border-left:3px solid var(--warn);padding:8px 12px;background:#2b2410;margin:14px 0}
+.note.bad{border-color:var(--bad);background:#331619}
+ol{padding-left:1.4em;max-width:62ch}
+.recent{display:flex;gap:10px;margin-top:16px;min-height:120px;flex-wrap:wrap}.recent img{width:82px}
+table{width:calc(100% + 40px);margin:16px -20px 0;border-collapse:collapse}
+th,td{white-space:nowrap}td.name{white-space:normal}td.types{max-width:210px;overflow:hidden;text-overflow:ellipsis}th{text-align:left;font-weight:600;padding:5px 8px;background:#202d33e6}
+td{padding:7px 8px;border-bottom:1px solid #1f4054;vertical-align:middle}
+th:first-child,td:first-child{padding-left:20px}th:last-child,td:last-child{padding-right:20px}
+tbody tr:hover{background:#ffffff0d}
+td img{display:block}td .pic{width:44px}td .shot{height:64px}td .num{height:34px}
+.name small{display:block;color:var(--dim)}
+.tag{display:inline-block;min-width:38px;text-align:center;padding:0 7px 0 11px;font-size:12px;line-height:19px;font-weight:700;color:#fff;clip-path:polygon(7px 0,100% 0,100% 100%,0 100%)}
+.UR{background:linear-gradient(90deg,#5a1fd0,#b04bff)}.SR{background:linear-gradient(90deg,#e07800,#ffc23c);color:#2a1700}
+.flag{color:var(--warn);font-size:13px}
+td input[type=number]{width:72px}
+.ln{display:flex;align-items:center;gap:8px;height:38px}.ln img{width:24px}.ln input{width:96px;padding:3px 8px;letter-spacing:.04em}
+tr.locked{opacity:.5}#chk{margin:4px 0 16px;padding:10px 14px;background:#0005;border:1px solid var(--line)}summary{cursor:pointer;color:var(--go);font-weight:600}tr.none .cut{color:var(--dim)}.cut{font-size:16px;font-weight:700;white-space:nowrap}.mini{display:inline-block;font-size:12px;border:1px solid var(--edge);padding:0 6px;color:var(--dim)}.mini.w{color:var(--warn);border-color:var(--warn)}
+.find{position:relative}.find ul{position:absolute;z-index:4;right:0;top:100%;width:340px;max-height:260px;overflow:auto;margin:4px 0;padding:4px;list-style:none;background:#071720;border:1px solid var(--edge)}
+.find li button{white-space:normal;width:100%;text-align:left;background:none;border:0;font-weight:400}.find li button:hover{background:#21495f}
+.bar{position:sticky;top:51px;background:#0a2a3d;margin:-18px -20px 14px;padding:12px 20px;z-index:3}
+#warns:not(:empty){margin-bottom:30px}
+label.ck{display:inline-flex;gap:7px;align-items:center}
+a{color:#7fd4ff}
+#newdot{color:var(--go);margin-left:4px;font-size:10px;vertical-align:top}[aria-selected=true] #newdot{color:var(--ink)}
+[hidden]{display:none!important}
+.k-new,.k-more{color:var(--go)}.k-fewer,.k-gone{color:var(--warn)}#lastsum{margin:0}
+#q{flex:1;min-width:200px;max-width:430px}td.find input{width:100%;min-width:110px}#revrows small{white-space:nowrap}#revrows .name small{white-space:normal}
+@media(max-width:1300px){td.types{max-width:130px}#adv td,#adv th{padding-inline:6px}#adv th:first-child,#adv td:first-child{padding-left:20px}#adv th:last-child,#adv td:last-child{padding-right:20px}#adv td input[type=number]{width:60px}#adv td button{padding-inline:10px}}
+@media(max-width:1180px){.types{display:none}}
+@media(max-width:1060px){#adv td,#adv th{padding-inline:4px}#adv th:first-child,#adv td:first-child{padding-left:14px}#adv th:last-child,#adv td:last-child{padding-right:14px}#adv td .pic{width:36px}main{padding:14px 10px 30px}header{padding:10px 12px 0;gap:10px}nav button{padding:8px 14px 7px}section{padding:16px 14px 20px}h2{margin-inline:-14px;padding-inline:14px}
+table{width:calc(100% + 28px);margin-inline:-14px;font-size:14px}th,td{padding-inline:5px}th:first-child,td:first-child{padding-left:14px}th:last-child,td:last-child{padding-right:14px}.bar{margin-inline:-14px;padding-inline:14px}td button{padding:5px 10px}td input[type=number]{width:58px;padding-inline:7px}td select{padding-inline:5px}}
+footer{max-width:1180px;margin:0 auto;padding:0 20px 24px;font-size:12px}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:9;max-width:90vw;background:#05141d;border:1px solid var(--edge);border-top:2px solid var(--go);padding:11px 22px}
+</style>
+</head>
+<body>
+<header><b>MD 持有卡记录</b><nav role="tablist">
+<button role="tab" data-tab="rec">录制</button><button role="tab" data-tab="rev">结果<span id="revn"></span></button><button role="tab" data-tab="col">收藏</button><button role="tab" data-tab="adv">分解建议</button><button role="tab" data-tab="dat">数据<span id="newdot" hidden title="有更新">●</span></button>
+</nav><select id="lang" aria-label="Language"><option value="zh">中文</option><option value="ja">日本語</option><option value="en">English</option></select></header>
+<main>
+<section id="rec">
+  <div id="setup">
+    <h2>准备卡片数据</h2>
+    <p class="dim" style="max-width:62ch">识别卡片需要卡图和卡名，本程序不自带，要先从 YGOPro3 在 GitHub 公开的资源包下载到这台电脑。约 190 MB，只需一次，中途关掉也会接着下。</p>
+    <div class="row"><button class="go" id="fetch">开始下载</button><button id="fetchstop" hidden>暂停</button><progress id="bar" max="1" value="0" hidden aria-label="下载进度"></progress><span id="fetchmsg" aria-live="polite"></span></div>
+    <h2>或者使用已安装的 YGOPro</h2>
+    <p class="dim" style="max-width:62ch">装过 YGOPro 或 YGOPro3 就不用下载，选择安装文件夹，里面要有 pics 文件夹。GitHub 连不上时，也可以用别的方式下载 <a href="https://github.com/jwyxym/YGOPro3/releases/tag/assets-latest" target="_blank" rel="noreferrer">assets.zip</a>，解压后选择那个文件夹。只读取，不修改。</p>
+    <form class="row" id="libform"><input id="root" size="52" aria-label="YGOPro 文件夹路径"><button type="button" id="pick" hidden>选择文件夹…</button><button class="go">载入</button></form>
+    <p id="libmsg" class="dim"></p>
+    <button id="back" hidden>返回</button>
+  </div>
+  <div id="ready">
+    <div class="row"><button class="go" id="start">开始录制</button><button id="stop">停止并识别结果</button><label class="ck"><input type="checkbox" id="auto" checked>自动滚动</label><label class="ck"><input type="checkbox" id="confirm" checked>点开拿不准的卡确认</label></div>
+    <div class="status" id="status" aria-live="polite"></div><div class="dim" id="progress"></div>
+    <div class="note bad" id="lost" hidden>画面和前面接不上：滚得太快，或中途换了筛选。请往回滚几行，直到这条提示消失。</div>
+    <div class="recent" id="recent"></div>
+    <ol class="dim">
+      <li>在游戏里打开卡组编辑，筛选出已持有的 UR 和 SR，列表拉到最顶端。R 和 N 不记录。</li>
+      <li>点“开始录制”，会切到游戏窗口；没切过去就自己点一下游戏。约 1 秒后鼠标会移到卡片列表上，开始自动往下滚。</li>
+      <li>想暂停：把鼠标移出卡片列表，或切到别的窗口。移回去就继续。</li>
+      <li>滚到底会响一声。没有问题就自动保存，并列出这次的变化；有没确认的卡才需要你看一下。</li>
+      <li>拿不准的卡（卡名、张数或加工，主要是超框）会左键点开，读左侧详情栏。不按键，也不碰分解和生成按钮。取消勾选就不点，留给你确认。</li>
+      <li>不想自动滚动就取消勾选，自己滚：每次 3～4 行，停半秒左右。</li>
+    </ol>
+  </div>
+</section>
+<section id="rev" hidden>
+  <div id="revempty" class="dim">还没有结果。先到“录制”录一遍。</div>
+  <div id="revmain">
+    <div id="warns"></div>
+    <div class="bar row"><label class="ck"><input type="checkbox" id="onlyflag">只看存疑</label><span id="revsum" class="dim"></span></div>
+    <p class="dim">有地方没能自动确认，所以还没保存。看一下存疑的卡，再保存到收藏。</p>
+    <div class="row"><button class="go" id="save">保存到收藏</button><button id="discard">丢弃这次结果</button></div>
+    <table><thead><tr><th>截图</th><th>识别为</th><th>卡名</th><th>稀有度</th><th>版本</th><th>加工</th><th>数字截图</th><th>张数</th><th>更正卡名</th></tr></thead><tbody id="revrows"></tbody></table>
+  </div>
+  <div id="lastmain" hidden>
+    <div class="row"><span class="status" id="lastsum"></span><button id="undo">撤销这次保存</button><span class="dim" id="lasttime"></span></div>
+    <p class="warn" id="part">这次没有录到底，所以只更新了录到的卡，没有检查哪些卡已经没有了。</p>
+    <div id="miss">
+      <h2>这次没出现的卡</h2>
+      <p class="dim" style="max-width:70ch">收藏里有，这次没录到，现在都还留着。已经分解掉的就勾选移除；如果是筛选条件不同，或没从最顶端开始录，就都保留。</p>
+      <div class="row"><button class="go" id="misskeep">都保留</button><button id="missdrop">移除勾选的</button><label class="ck"><input type="checkbox" id="missall">全选</label></div>
+      <table><thead><tr><th></th><th></th><th>卡名</th><th>稀有度</th><th>版本</th><th>普卡/闪卡/皇家</th></tr></thead><tbody id="missrows"></tbody></table>
+    </div>
+    <h2>这次的变化</h2>
+    <p class="dim" id="chgsum"></p>
+    <table id="chgtable"><thead><tr><th></th><th>卡名</th><th>稀有度</th><th>版本</th><th>变化</th><th>保存前</th><th>现在</th></tr></thead><tbody id="chgrows"></tbody></table>
+  </div>
+</section>
+<section id="col" hidden>
+  <div class="row"><input id="q" placeholder="搜日文名、中文名、英文名或密码" aria-label="搜索收藏">
+  <select id="rar" aria-label="稀有度"><option value="">全部稀有度</option><option>UR</option><option>SR</option></select>
+  <button data-x="csv">导出 CSV</button><button data-x="json">导出 JSON</button><button data-x="md">导出 Markdown</button></div>
+  <p class="dim" id="colsum"></p>
+  <table><thead><tr><th></th><th>卡名</th><th>稀有度</th><th>版本</th><th>普卡/闪卡/皇家</th><th>合计</th><th>更新时间</th></tr></thead><tbody id="colrows"></tbody></table>
+  <button id="more" hidden>显示更多</button>
+</section>
+<section id="adv" hidden>
+  <div class="row"><select id="advrar" aria-label="稀有度"><option>UR</option><option>SR</option></select>
+  <span id="synctext" class="dim" aria-live="polite"></span><button id="godat">去“数据”页更新</button></div>
+  <div id="advmain" hidden>
+    <div class="status" id="advsum"></div>
+    <p class="dim" id="advnote" style="margin:0 0 10px"></p>
+    <details id="chk" open><summary>核对可分解数量</summary>
+      <p class="dim" style="max-width:70ch">预组和赠送的卡不能分解，只有游戏左侧详情栏会写「分解可」几张。工具从那里读取。先在游戏里打开卡组编辑，筛选出已持有的这个稀有度，列表拉到最顶端。</p>
+      <div class="row"><button class="go" id="chkauto">自动核对</button><button id="chkwatch">我自己点，工具只读</button><button id="chkstop" hidden>停止核对</button><label class="ck"><input type="checkbox" id="redo">已核对的也重来</label></div>
+      <p class="dim" style="max-width:70ch">自动核对会在卡片列表里逐张左键点选建议分解的卡，不按键，也不碰分解和生成按钮。发现卡组张数变化会立刻停下。移开鼠标或切走窗口可暂停。</p>
+    </details>
+    <div class="status" id="chkstat" aria-live="polite" hidden></div><p class="dim" id="chklast" hidden></p><div class="row" id="reasons" role="group" aria-label="分类"></div>
+    <p id="advwhy" class="dim" style="max-width:70ch"></p>
+    <table><thead><tr><th></th><th>卡名</th><th>持有</th><th>建议</th><th id="cuth">可分解</th><th>游戏「分解可」</th><th>投入率</th><th>近 30 天</th><th class="types">用它的卡组</th><th></th></tr></thead><tbody id="advrows"></tbody></table>
+  </div>
+</section>
+<section id="dat" hidden>
+  <div class="row"><button class="go" id="upall">全部更新</button><span class="dim">先更新卡片数据，再同步投入率</span></div>
+  <h2>卡名和卡图</h2>
+  <p id="cardinfo"></p><p class="dim" id="cardhelp" style="max-width:62ch"></p>
+  <div class="row"><button id="cardcheck">检查更新</button><button id="cardget" hidden>下载新版（约 190 MB）</button><button id="cardstop" hidden>暂停</button><progress id="cardbar" max="1" value="0" hidden aria-label="下载进度"></progress><button id="change">更换来源</button><span id="cardmsg" aria-live="polite"></span></div>
+  <h2>卡片投入率</h2>
+  <p id="useinfo"></p><p class="dim" style="max-width:62ch">来自 masterduelmeta.com 的上位卡组，分解建议根据它计算。每次同步约十几秒。</p>
+  <div class="row"><button id="sync">同步</button><span id="usemsg" aria-live="polite"></span></div>
+  <h2>自动更新</h2>
+  <label class="ck"><input type="checkbox" id="autoup">自动检查和同步</label>
+  <p class="dim" style="max-width:62ch">启动时看看卡片数据有没有新版，只提示，不自动下载。投入率超过 7 天时，打开“分解建议”会自动同步。只下载数据，不会发送你的收藏。</p>
+</section>
+</main>
+<footer class="dim">MD 持有卡记录 <span id="ver"></span>。非官方工具，与 KONAMI 无关。自动滚动和自动核对会向游戏发送鼠标操作，是否符合游戏条款请自行判断。卡图和卡名来自 YGOPro3 的公开资源包或你自己的 YGOPro，本工具与它们没有合作关系，版权归各自权利人。投入率数据来自 masterduelmeta.com。</footer>
+<div id="toast" role="status" hidden></div>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const LANG=document.documentElement.lang,TEXTS=/*TEXTS*/{};
+const T=(s,...a)=>(TEXTS[s]??s).replace(/\{(\d)\}/g,(_,i)=>a[i]);
+const ORDER={'zh-CN':['cn','ja','en'],'ja-JP':['ja','en','cn'],'en-US':['en','ja','cn']}[LANG];
+const nm=x=>ORDER.map(k=>x[k]).find(Boolean)||x.card||'',sub=x=>x[ORDER[1]]===nm(x)?'':x[ORDER[1]]||'';
+{const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);for(let n;n=w.nextNode();){const k=n.nodeValue.trim();if(TEXTS[k]&&n.parentNode.tagName!=='SCRIPT')n.nodeValue=n.nodeValue.replace(k,()=>TEXTS[k])}
+ for(const e of document.querySelectorAll('[aria-label],[placeholder],[title]'))for(const a of['aria-label','placeholder','title'])if(e.hasAttribute(a))e.setAttribute(a,T(e.getAttribute(a)));
+ document.title=T(document.title);$('#lang').value=LANG.slice(0,2)}
+$('#lang').onchange=async e=>{await fetch('/api/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({language:e.target.value})});location.reload()};
+let last=null,ended=false,review=[],col=[],shown=200,hadReview=0;
+async function api(path,body){const r=await fetch('/api/'+path,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json();if(!r.ok)throw Error(j.error||r.status);return j}
+function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,4000)}
+const act=f=>async(...a)=>{try{await f(...a)}catch(e){toast(e.message)}};
+function tab(n){for(const b of document.querySelectorAll('[data-tab]')){const on=b.dataset.tab===n;b.setAttribute('aria-selected',on);$('#'+b.dataset.tab).hidden=!on}
+ if(n==='rev')act(loadReview)();if(n==='col')act(loadCol)();if(n==='adv')act(async()=>{await api('sync',{auto:true});await loadAdv()})()}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+let changing=false,wasBusy=false;
+const MSG={starting:T('准备中…'),ok:T('正在录制'),paused:T('已暂停：请切回游戏窗口'),no_window:T('没找到 masterduel 窗口，请先启动游戏'),minimized:T('游戏窗口被最小化了'),too_small:T('游戏窗口太小，请放大'),bad_shape:T('画面比例不支持'),done:T('截图已处理完，请点“停止并识别结果”'),error:T('录制出错'),auto:T('正在自动滚动'),auto_ready:T('准备接管鼠标滚轮…'),auto_hold:T('已暂停：把鼠标移回卡片列表就继续'),covered:T('已暂停：有别的窗口挡住了卡片列表'),no_list:T('没看到卡片列表，请打开卡组编辑'),finished:T('已滚到底'),past:T('后面连续几屏都没有 UR 和 SR，已停下'),no_move:T('列表没有滚动。如果卡片不止一屏，请试试以管理员身份运行本工具，或取消“自动滚动”'),stuck:T('往回滚了几次仍接不上，已停下。可以先识别已有结果，或重新录制'),stopped:T('已停止'),idle:T('未在录制')};
+const day=s=>new Date(s).toLocaleDateString(LANG,LANG==='en-US'?{dateStyle:'medium'}:{}),useText=m=>T('{0}～{1} 的 {2} 副上位卡组，同步于 {3}',day(m.from),day(m.to),m.decks,day(m.synced));
+function drawData(s){const L=s.library,f=s.fetching,u=s.usage,c=s.card_check,busy=!!f||s.loading||u.syncing;
+ $('#newdot').hidden=c!=='new';$('#upall').disabled=!L||busy||s.recording||s.review>0;
+ $('#cardinfo').textContent=!L?T('还没有卡片数据'):L.online?(L.date?T('YGOPro3 公开资源包，{0} 版，{1} 张卡图',day(L.date),L.cards):T('YGOPro3 公开资源包，{0} 张卡图',L.cards)):L.date?T('{0}，文件日期 {1}，{2} 张卡图',L.root,day(L.date),L.cards):T('{0}，{1} 张卡图',L.root,L.cards);
+ $('#cardhelp').textContent=L&&!L.online?T('这是你自己的 YGOPro，本程序只读取，不修改。请在 YGOPro 里更新，再点“全部更新”或重开本程序就会读到。'):'';
+ $('#cardcheck').hidden=!L||!L.online||!!f||c==='new';$('#cardcheck').disabled=c==='checking'||busy;$('#cardget').hidden=!L||!!f||!(c==='new'||s.fetch_error&&L.online);$('#cardget').textContent=s.fetch_error?T('继续下载'):T('下载新版（约 190 MB）');$('#cardget').disabled=busy||s.recording||s.review>0;
+ $('#cardstop').hidden=$('#cardbar').hidden=!f;if(f)$('#cardbar').value=f.total?f.done/f.total:0;$('#change').disabled=busy||s.recording||s.review>0;
+ $('#cardmsg').textContent=f?fetchText(f):s.loading?T('正在载入…'):s.fetch_error||s.library_error||({checking:T('正在检查…'),current:T('已是最新'),new:T('有新版'),error:s.card_error}[c]||'');
+ $('#useinfo').textContent=u.meta?useText(u.meta)+(u.old?T('，已超过 7 天'):''):T('还没有数据');
+ $('#sync').disabled=!L||busy;$('#usemsg').textContent=u.text;
+ if(document.activeElement!==$('#autoup'))$('#autoup').checked=s.auto_update}
+const fetchText=f=>f.phase==='index'?T('正在建立索引…'):!f.total?T('正在连接 GitHub…'):f.phase==='unpack'?T('正在解压 {0} / {1}',f.done,f.total):`${(f.done/1e6).toFixed(0)} / ${(f.total/1e6).toFixed(0)} MB`;
+async function poll(){try{const s=await api('state');
+ const f=s.fetching;if(f)changing=changing||!s.library;else if(wasBusy&&!s.loading&&!s.fetch_error&&!s.library_error&&s.library)changing=false;wasBusy=!!f||s.loading;
+ $('#setup').hidden=!!s.library&&!changing;$('#ready').hidden=!$('#setup').hidden;$('#back').hidden=!s.library;
+ $('#fetch').hidden=!!f;$('#fetchstop').hidden=$('#bar').hidden=!f;$('#fetch').disabled=s.loading;$('#fetch').textContent=s.fetch_error?T('继续下载'):s.library&&s.library.online?T('检查更新'):T('开始下载');
+ if(f)$('#bar').value=f.total?f.done/f.total:0;
+ $('#fetchmsg').textContent=f?fetchText(f):s.fetch_error;
+ drawData(s);
+ if(!$('#setup').hidden)$('#libmsg').textContent=s.loading&&!f?T('正在载入…'):s.library_error;
+ $('#ver').textContent='v'+s.version;$('#pick').hidden=!s.can_pick;
+ if(!s.library){if(!$('#root').value)$('#root').value=s.suggested}
+ $('#start').disabled=s.recording||s.review>0;$('#stop').disabled=!s.recording;$('#auto').disabled=s.recording;$('#confirm').disabled=s.recording||!$('#auto').checked;
+ if(s.recording&&!s.checking&&['finished','past'].includes(s.status)&&!ended){ended=true;$('#stop').click()}
+ $('#status').textContent=s.review?T('结果待复核'):MSG[s.status]||CHK[s.status]||s.status;
+ $('#progress').textContent=s.error||(s.recording?T('已读到 {0} 行，{1} 格',s.rows,s.tiles):s.review?T('共 {0} 格，请到“结果”保存或丢弃',s.review):'');
+ $('#lost').hidden=!s.lost;
+ const key=s.recent.map(x=>x.card).join();if($('#recent').dataset.k!==key){$('#recent').dataset.k=key;$('#recent').innerHTML=s.recent.map(x=>`<img src="/pic/${x.card}" alt="${esc(nm(x))}" title="${esc(nm(x))}">`).join('')}
+ drawCheck(s);
+ $('#revn').textContent=s.review||s.missing?` (${s.review||s.missing})`:''}catch(e){$('#status').textContent=T('连不上本地服务，请重新打开程序')}setTimeout(poll,700)}
+$('#fetch').onclick=act(()=>api('fetch',{}));$('#fetchstop').onclick=act(()=>api('fetch',{stop:true}));
+$('#upall').onclick=act(()=>api('update-all',{}));$('#cardcheck').onclick=act(()=>api('check-cards',{}));$('#cardget').onclick=act(()=>api('fetch',{}));$('#cardstop').onclick=act(()=>api('fetch',{stop:true}));$('#sync').onclick=act(()=>api('sync',{}));$('#autoup').onchange=act(e=>api('settings',{auto_update:e.target.checked}));$('#godat').onclick=()=>tab('dat');
+$('#change').onclick=()=>{tab('rec');changing=true;$('#setup').hidden=false;$('#ready').hidden=true};$('#back').onclick=()=>{changing=false;$('#setup').hidden=true;$('#ready').hidden=false};
+$('#pick').onclick=act(async()=>{const r=await api('pick',{});if(r.root){$('#root').value=r.root;await api('library',{root:r.root})}});
+$('#libform').onsubmit=e=>{e.preventDefault();act(()=>api('library',{root:$('#root').value}))()};
+$('#start').onclick=act(async()=>{ended=false;await api('start',{auto:$('#auto').checked,confirm:$('#auto').checked&&$('#confirm').checked});toast(T('已开始，请保持游戏窗口在最前'))});
+$('#stop').onclick=act(async()=>{$('#stop').disabled=true;const r=await api('stop',{});if(r.found)tab('rev');toast(r.saved?T('已自动保存'):r.found?T('有几处需要你确认'):T('没有读到卡片'))});
+async function loadReview(){const r=await api('review');review=r.items;$('#revmain').hidden=!review.length;last=review.length?null:await api('last');$('#lastmain').hidden=!last;$('#revempty').hidden=review.length>0||!!last;if(last)drawLast();if(!review.length)return;
+ $('#warns').innerHTML=r.warnings.map(w=>`<div class="note">${esc(w)}</div>`).join('');
+ $('#onlyflag').checked=review.some(bad);drawReview()}
+const bad=x=>!x.card_ok||!x.count_ok||!x.finish_ok,KIND={normal:T('原画'),over:T('超框'),alt:T('异画')},FIN={basic:T('普卡'),shiny:T('闪卡'),royal:T('皇家')};
+function drawReview(){const f=review.filter(bad).length,list=$('#onlyflag').checked?review.filter(bad):review;
+ $('#revsum').textContent=T('共 {0} 格，{1} 格存疑',review.length,f);
+ $('#revrows').innerHTML=list.map(x=>`<tr data-i="${x.i}"><td><img class="shot" src="/tile/${x.i}" alt="" loading="lazy"></td><td><img class="pic" src="/pic/${x.art}" alt="" loading="lazy"></td>
+ <td class="name">${esc(nm(x))}<small>${esc(sub(x))}</small>${x.card_ok?'':`<span class="flag">${T('卡名存疑')} </span>`}${x.count_ok?'':`<span class="flag">${T('张数存疑')} </span>`}${x.finish_ok?'':`<span class="flag">${T('加工存疑')} </span>`}${bad(x)?`<button class="okb">${T('没错')}</button>`:''}</td>
+ <td><span class="tag ${x.rarity}">${x.rarity}</span></td><td class="dim">${KIND[x.kind]}</td><td><select aria-label="${esc(nm(x))} ${T('加工')}">${Object.keys(FIN).map(k=>`<option value="${k}"${k===x.finish?' selected':''}>${FIN[k]}</option>`).join('')}</select></td><td>${x.has_count?`<img class="num" src="/count/${x.i}" alt="" loading="lazy">`:`<span class="dim">${T('没拍到')}</span>`}</td>
+ <td><input type="number" min="1" max="999" value="${x.count}" aria-label="${esc(nm(x))} ${T('张数')}"></td><td class="find"><input class="s" placeholder="${T('输入卡名')}" aria-label="${T('更正卡名')}"><ul hidden></ul></td></tr>`).join('')||`<tr><td colspan="9" class="dim">${T('没有存疑的格子，可以直接保存。')}</td></tr>`}
+$('#onlyflag').onchange=drawReview;
+const item=el=>review.find(x=>x.i===+el.closest('tr').dataset.i);
+async function edit(x,ch){await api('edit',{i:x.i,...ch});await refresh()}
+async function refresh(){const y=scrollY,r=await api('review');review=r.items;drawReview();scrollTo(0,y)}
+$('#revrows').onchange=act(async e=>{if(e.target.type==='number')await edit(item(e.target),{count:+e.target.value});if(e.target.matches('select'))await edit(item(e.target),{finish:e.target.value})});
+$('#revrows').onclick=act(async e=>{const b=e.target.closest('button');if(!b)return;const x=item(b);if(b.className==='okb')await edit(x,{card:x.card,count:x.count,finish:x.finish});else await edit(x,{card:+b.dataset.c})});
+let st;$('#revrows').oninput=e=>{if(!e.target.matches('.s'))return;clearTimeout(st);const ul=e.target.nextElementSibling;st=setTimeout(act(async()=>{const r=await api('search?q='+encodeURIComponent(e.target.value));ul.hidden=!r.length;ul.innerHTML=r.map(c=>`<li><button data-c="${c.card}">${esc(nm(c))}<br><small class="dim">${esc(sub(c))}</small></button></li>`).join('')}),200)};
+$('#save').onclick=act(async()=>{const f=review.filter(bad).length;
+ if(f&&!confirm(T('还有 {0} 格存疑，仍要保存吗？',f)))return;await api('save',{});tab('rev');scrollTo(0,0)});
+$('#discard').onclick=act(async()=>{if(confirm(T('丢弃这次识别结果？收藏不会改变。'))){await api('discard',{});tab('rec')}});
+const KINDS={new:T('新增'),more:T('变多'),fewer:T('变少'),finish:T('加工变化'),gone:T('移除')},cnt=v=>v==null?'—':Array.isArray(v)?v.join('/'):T('共 {0} 张',v);
+const lastCells=x=>`<td><img class="pic" src="/pic/${x.art||x.card}" alt="" loading="lazy"></td><td class="name">${esc(nm(x))}<small>${esc(sub(x))}</small></td><td><span class="tag ${x.rarity}">${x.rarity}</span></td><td class="dim">${KIND[x.kind_art]}</td>`;
+function drawLast(){const c=last.changes,n=k=>c.filter(x=>x.kind===k).length;
+ $('#lastsum').textContent=T('已保存 {0} 种卡',last.cards);$('#lasttime').textContent=last.time;
+ $('#part').hidden=last.whole;$('#miss').hidden=!last.missing.length;$('#missall').checked=false;$('#missdrop').disabled=true;
+ $('#missrows').innerHTML=last.missing.map((x,i)=>`<tr><td><input type="checkbox" value="${i}" aria-label="${esc(nm(x))}"></td>${lastCells(x)}<td>${cnt(x.counts||x.count)}</td></tr>`).join('');
+ $('#chgsum').textContent=(c.length?T('新增 {0}，变多 {1}，变少 {2}，加工变化 {3}，移除 {4}',n('new'),n('more'),n('fewer'),n('finish'),n('gone')):T('和保存前一样，没有变化。'))+(last.filled?T(' 另有 {0} 种补上了普卡、闪卡、皇家的区分。',last.filled):'');
+ $('#chgtable').hidden=!c.length;$('#chgrows').innerHTML=c.map(x=>`<tr>${lastCells(x)}<td class="k-${x.kind}">${KINDS[x.kind]}</td><td class="dim">${cnt(x.before)}</td><td class="cut">${cnt(x.after)}</td></tr>`).join('')}
+const picked=()=>[...document.querySelectorAll('#missrows input:checked')].map(i=>+i.value);
+$('#missrows').onchange=()=>{const n=picked().length;$('#missdrop').disabled=!n;$('#missall').checked=n===last.missing.length};
+$('#missall').onchange=e=>{for(const i of document.querySelectorAll('#missrows input'))i.checked=e.target.checked;$('#missdrop').disabled=!e.target.checked};
+$('#misskeep').onclick=act(async()=>{await api('missing',{remove:[]});await loadReview()});
+$('#missdrop').onclick=act(async()=>{const p=picked();if(!confirm(T('从收藏移除勾选的 {0} 项？可以用“撤销这次保存”找回。',p.length)))return;await api('missing',{remove:p});await loadReview()});
+$('#undo').onclick=act(async()=>{if(!confirm(T('回到这次保存之前？保存后手动改过的张数也会撤回。')))return;await api('undo',{});toast(T('已撤销，收藏回到了保存前'));await loadReview()});
+async function loadCol(){col=await api('collection');shown=200;drawCol()}
+const norm=s=>String(s).normalize('NFKC').toLowerCase().replace(/\s/g,'');
+const artLabel=(x,i)=>{const k=x.arts[i].kind,same=a=>a.kind===k;return KIND[k]+(x.arts.filter(same).length>1?x.arts.slice(0,i+1).filter(same).length:'')};
+function drawCol(){const q=norm($('#q').value),r=$('#rar').value,l=col.filter(x=>(!r||x.rarity===r)&&(!q||[x.ja,x.cn,x.en,x.card].some(s=>norm(s).includes(q))));
+ const g=new Map();l.forEach(x=>g.set(x.card,[]));col.forEach(x=>g.get(x.card)?.push(x));
+ const un=l.filter(x=>!x.arts.length).length;
+ $('#colsum').textContent=col.length?T('{0} 种，{1} 张',g.size,l.reduce((a,x)=>a+x.count,0))+(un?T('。其中 {0} 种还没区分普卡、闪卡、皇家，重新录制一次就会补上',un):''):T('收藏还是空的，先录制一次。');
+ $('#colrows').innerHTML=[...g.values()].slice(0,shown).map(v=>{const x=v[0],L=v.flatMap(y=>y.arts.length?y.arts.map((a,i)=>({y,a,l:artLabel(y,i)})):[{y,l:T('未区分')}]),each=f=>L.map(o=>`<div class="ln">${f(o)}</div>`).join(''),up=v.map(y=>y.updated).sort().pop();
+  return `<tr><td><img class="pic" src="/pic/${x.card}" alt="" loading="lazy"></td><td class="name">${esc(nm(x))}<small>${esc(sub(x))}</small></td><td>${each(({y})=>`<span class="tag ${y.rarity}">${y.rarity}</span>`)}</td><td class="dim">${each(({y,a,l})=>(a&&a.art!==y.card?`<img src="/pic/${a.art}" alt="" loading="lazy">`:'')+l)}</td><td>${each(({y,a,l})=>`<input data-c="${y.card}" data-r="${y.rarity}" data-a="${a?a.art:y.card}" value="${a?a.counts.join('/'):''}" placeholder="${T('共 {0} 张',y.count)}" inputmode="numeric" aria-label="${esc(nm(y))} ${y.rarity} ${l} ${T('普卡/闪卡/皇家')}">`)}</td><td class="cut">${v.reduce((a,y)=>a+y.count,0)}</td><td class="dim" title="${esc(up)}">${esc(up.slice(0,10))}</td></tr>`}).join('');
+ $('#more').hidden=g.size<=shown}
+$('#q').oninput=$('#rar').onchange=()=>{shown=200;drawCol()};$('#more').onclick=()=>{shown+=400;drawCol()};
+$('#colrows').onchange=act(async e=>{const d=e.target.dataset,m=e.target.value.normalize('NFKC').match(/^\s*(\d{1,3})\s*\/\s*(\d{1,3})\s*\/\s*(\d{1,3})\s*$/);
+ if(!m){drawCol();return toast(T('请按 普卡/闪卡/皇家 填写，例如 3/1/0'))}const n=m.slice(1).map(Number);
+ if(!n.some(Boolean)&&!confirm(T('三项都是 0 会从收藏移除，继续吗？')))return drawCol();
+ await api('copies',{card:+d.c,rarity:d.r,art:+d.a,counts:n});col=await api('collection');drawCol()});
+for(const b of document.querySelectorAll('[data-x]'))b.onclick=()=>location='/api/export.'+b.dataset.x;
+const SEP=LANG==='en-US'?', ':'、';let adv=[],reason='surplus',advTimer;
+const WHY={surplus:[T('超过 3 张'),1,T('卡组里同名卡最多 3 张，超出的部分永远用不上。这一类最安全。')],
+unused:[T('没人用'),1,T('近 90 天所有上位卡组里一次都没出现，列出的是不超过 3 张的部分。自己娱乐或剧情卡组里要用的，点“保留”。')],
+over:[T('带不满'),1,T('有卡组在用，但从没有人带到你持有的张数。列出的是多出来的部分。')],
+rare:[T('冷门'),0,T('投入率低于 0.5%，但确实有卡组在用。没有计入合计，按你玩不玩那套牌决定。')],
+variant:[T('异画版'),0,T('你持有的稀有度和普通版不同，基本是异画。异画分解后可能无法再获得，没有计入合计。')],
+new:[T('新卡'),0,T('实装不到 60 天，还看不出走向，建议先留着。')],unknown:[T('没有数据'),0,T('在 MDM 里没有对上这张卡，请自行判断。')]};
+async function loadAdv(){clearTimeout(advTimer);const r=await api('advice?rarity='+$('#advrar').value);adv=r.items;
+ const m=r.meta;$('#godat').hidden=r.syncing||!!m&&!r.old&&!r.text;
+ $('#synctext').textContent=(r.text?r.text+(m&&!r.syncing?T('。继续使用旧数据：'):''):'')+(r.syncing?'':m?useText(m)+(r.old?T('，已超过 7 天'):''):r.text?'':T('还没有投入率数据。'));
+ $('#advmain').hidden=!m;if(m)drawAdv();if(r.syncing)advTimer=setTimeout(act(loadAdv),800)}
+function drawAdv(){const R=$('#advrar').value,on=adv.filter(x=>!x.locked),sum=l=>l.reduce((a,x)=>a+x.cut,0),rec=on.filter(x=>WHY[x.reason][1]),n=sum(rec),can=rec.reduce((a,x)=>a+x.can,0),dust=rec.reduce((a,x)=>a+x.dust,0),un=rec.filter(x=>!x.checked),cards=l=>new Set(l.map(x=>x.card)).size;
+ $('#advsum').textContent=!n?T('没有建议分解的 {0}',R):un.length===rec.length&&!can?T('建议分解 {0} 张，可分解数量还没核对',n):T('确认可分解 {0} 张，共 {1} {2} 尘',can,dust,R);
+ $('#advnote').textContent=!n?'':un.length?T('还有 {0} 种没核对，其中可能有不能分解的。',cards(un)):T('建议的 {0} 张里，{1} 张游戏不允许分解。',n,n-can);
+ const have=Object.keys(WHY).filter(k=>adv.some(x=>x.reason===k));if(!have.includes(reason))reason=have[0];
+ $('#reasons').innerHTML=have.map(k=>`<button data-k="${k}" aria-pressed="${k===reason}">${WHY[k][0]} ${T('{0} 张',sum(on.filter(x=>x.reason===k)))}</button>`).join('');
+ $('#advwhy').textContent=reason?WHY[reason][2]:'';
+ const pc=v=>v==null?'—':v===0?'0':v<.1?'<0.1%':v.toFixed(1)+'%';
+ $('#advrows').innerHTML=adv.filter(x=>x.reason===reason).map(x=>`<tr data-c="${x.card}" class="${x.locked?'locked':x.checked&&!x.can?'none':''}"><td><img class="pic" src="/pic/${x.card}" alt="" loading="lazy"></td>
+ <td class="name">${esc(nm(x))}<small>${esc(sub(x))}</small>${x.ban?`<span class="mini">${esc({'Forbidden':T('禁止'),'Limited 1':T('限制'),'Limited 2':T('准限制')}[x.ban]||x.ban)}</span> `:''}${x.alt?`<span class="mini w">${T('有异画，分解前看清')}</span>`:''}</td>
+ <td>${T('{0} 张',x.count)}${x.arts.map((a,i)=>`<br><small class="dim" style="white-space:nowrap">${x.arts.length>1||a.art!==x.card?artLabel(x,i)+' ':''}${a.counts.join('/')}</small>`).join('')}${x.total>x.count?`<br><small class="dim">${T('含其他稀有度共 {0}',x.total)}</small>`:''}</td><td style="white-space:nowrap">${T('{0} 张',x.cut)}</td><td><span class="cut">${x.free==null?T('未核对'):x.can}</span>${x.free==null?'':`<br><small class="dim">${x.checked?'':T('部分核对 ')}${x.dust?T('{0} 尘',x.dust):''}</small>`}</td><td><input type="number" min="0" max="${x.count}" value="${x.free??''}" placeholder="—" title="${T('这张卡总共可分解几张，可以手动填')}" aria-label="${esc(nm(x))} ${T('总共可分解张数')}"></td>
+ <td title="${esc(x.types.join(SEP))}">${pc(x.rate)}${x.max?`<br><small class="dim">${T('最多带 {0} 张',x.max)}</small>`:''}</td><td>${pc(x.recent)}${x.official!=null?`<br><small class="dim">${T('官方 {0}%',x.official)}</small>`:''}</td><td class="dim types" title="${esc(x.types.join(SEP))}">${esc(x.types.join(SEP))}</td>
+ <td><button aria-pressed="${x.locked}">${x.locked?T('取消保留'):T('保留')}</button></td></tr>`).join('')}
+$('#advrar').onchange=act(loadAdv);
+$('#reasons').onclick=e=>{const b=e.target.closest('button');if(b){reason=b.dataset.k;drawAdv()}};
+$('#advrows').onclick=act(async e=>{const b=e.target.closest('button');if(!b)return;const c=+b.closest('tr').dataset.c,l=b.getAttribute('aria-pressed')!=='true';await api('lock',{card:c,locked:l});adv.forEach(x=>{if(x.card===c)x.locked=l});drawAdv()});
+$('#advrows').onchange=act(async e=>{const c=+e.target.closest('tr').dataset.c,v=e.target.value;await api('free',{card:c,rarity:$('#advrar').value,free:v===''?null:+v});await loadAdv()});
+const startCheck=auto=>act(async()=>{await api('check',{rarity:$('#advrar').value,auto,redo:$('#redo').checked});toast(auto?T('已开始，请切回游戏窗口'):T('请切回游戏，逐张点选要核对的卡'))});
+$('#chkauto').onclick=startCheck(true);$('#chkwatch').onclick=startCheck(false);
+$('#chkstop').onclick=act(async()=>{await api('stop',{});await loadAdv()});
+const CHK={finished:T('核对完成'),past:T('核对完成'),auto:T('正在核对'),watching:T('正在读取'),no_panel:T('没读到详情栏，请在卡组编辑里点选一张卡'),click_failed:T('连续 3 张点了之后没读到对应详情，已停下。可以改用“我自己点”'),deck_changed:T('卡组张数变了，已停下。请不要保存卡组，退出编辑就能还原'),left_list:T('卡片列表不见了，已停下'),stopped:T('已停止')};
+let chkWas=false,chkEnd='',chkN=-1;
+function drawCheck(s){const c=s.check,on=s.checking,end=['finished','past','click_failed','deck_changed','left_list','stuck','no_move','error'].includes(s.status);
+ $('#chkauto').disabled=$('#chkwatch').disabled=s.recording||s.review>0;$('#chkstop').hidden=!on;
+ if(on){chkEnd=s.status;$('#chkstat').hidden=$('#chklast').hidden=false;const l=c.last;
+  $('#chkstat').textContent=T('{0}：已核对 {1} 种',CHK[s.status]||MSG[s.status]||s.status,c.cards+(c.auto?' / '+c.total:''))+(c.unread?T('，{0} 格没读清',c.unread):'');
+  $('#chklast').textContent=s.error||(l?T('{0}：{1} {2} 张，可分解 {3}',nm(l),FIN[l.finish],l.count,l.free):'');
+  if(end&&!chkWas){chkWas=true;$('#chkstop').click()}else if(!end)chkWas=false;
+  if(c.cards!==chkN&&!$('#adv').hidden&&!$('#advrows').contains(document.activeElement)){chkN=c.cards;act(loadAdv)()}}
+ else if(chkEnd){const st=CHK[chkEnd]&&!['auto','watching','no_panel'].includes(chkEnd)?CHK[chkEnd]:MSG[chkEnd]&&['stuck','no_move','error'].includes(chkEnd)?MSG[chkEnd]:T('已停止');chkEnd='';chkN=-1;
+  $('#chkstat').textContent=T('{0}：这次核对了 {1} 种',st,c.cards)+(c.unread?T('，{0} 格没读清，可以手动填',c.unread):'')}}
+tab('rec');poll();
+</script>
+</body>
+</html>
