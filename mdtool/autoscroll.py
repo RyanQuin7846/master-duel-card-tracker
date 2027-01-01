@@ -21,6 +21,7 @@ MAX_NOTCHES = 12
 SETTLE, SETTLE_MAX = 0.12, 2.5
 LOADING_MAX = 2.0
 END_TRIES = 4
+REWIND_NOTCHES, TOP_TRIES = 20, 3
 LOST_TRIES = 15
 PAST_SCREENS = 5  # screens in a row without any wanted rarity
 
@@ -104,7 +105,8 @@ def _same(a, b):
 
 
 class AutoScroller:
-    """Reads a screen, scrolls once that screen is placed, and stops at the end of the list.
+    """Goes to the top of the list, then reads a screen, scrolls once that screen is placed, and
+    stops at the end.
 
     on_frame(img) -> {"rows", "placed", "pos", "loading"}
     """
@@ -135,9 +137,35 @@ class AutoScroller:
         x, y = self.mouse.position()
         return LIST_BOX[0] <= x <= LIST_BOX[2] and LIST_BOX[1] <= y <= LIST_BOX[3]
 
+    def _hindrance(self):
+        """(status, pause) while the wheel must not be sent, or None."""
+        if not self._pointer_on_list():
+            return "auto_hold", 0.3
+        if not self.mouse.on_game():
+            return "covered", 0.5
+        return None
+
+    def _rewind(self, img, small):
+        """One step towards the top of the list. True once scrolling up changes nothing any more."""
+        if self.top_loading and vision.still_loading(img) and self.clock() < self.top_loading + LOADING_MAX:
+            self.wait(0.25)  # screens full of unloaded cards look alike
+            return False
+        self.top_loading = None
+        if _same(self.above, small):
+            self.top_tries += 1
+            if self.top_tries >= TOP_TRIES:
+                return True
+        else:
+            self.top_tries = 0
+        self.above = small
+        self.mouse.wheel(1 if self.top_tries else REWIND_NOTCHES)
+        self.top_loading = self.clock()
+        return False
+
     def run(self):
         """Returns "finished", "past", "no_move", "stuck", or "stopped"."""
-        placed_pointer = moved = False
+        placed_pointer = moved = at_top = False
+        self.above, self.top_tries, self.top_loading = None, 0, None
         before = last_pos = None
         still = lost = past = 0
         while not self.wait(0.05):
@@ -158,6 +186,18 @@ class AutoScroller:
                 continue
 
             small = _small(img)
+            if not at_top:
+                hindrance = self._hindrance() if vision.find_rows(img) else ("no_list", 0.5)
+                if hindrance:
+                    self.set_status(hindrance[0])
+                    self.top_tries = 0
+                    if self.wait(hindrance[1]):
+                        break
+                    continue
+                self.set_status("rewind")
+                at_top = self._rewind(img, small)
+                continue
+
             if before is not None:
                 if _same(before, small):
                     still += 1
@@ -185,16 +225,11 @@ class AutoScroller:
                 if self.wait(0.5):
                     break
                 continue
-            if not self._pointer_on_list():
-                self.set_status("auto_hold")
+            hindrance = self._hindrance()
+            if hindrance:
+                self.set_status(hindrance[0])
                 before = None
-                if self.wait(0.3):
-                    break
-                continue
-            if not self.mouse.on_game():
-                self.set_status("covered")
-                before = None
-                if self.wait(0.5):
+                if self.wait(hindrance[1]):
                     break
                 continue
 

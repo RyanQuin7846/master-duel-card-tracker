@@ -74,6 +74,7 @@ a{color:#7fd4ff}
 @media(max-width:1060px){#adv td,#adv th{padding-inline:4px}#adv th:first-child,#adv td:first-child{padding-left:14px}#adv th:last-child,#adv td:last-child{padding-right:14px}#adv td .pic{width:36px}main{padding:14px 10px 30px}header{padding:10px 12px 0;gap:10px}nav button{padding:8px 14px 7px}section{padding:16px 14px 20px}h2{margin-inline:-14px;padding-inline:14px}
 table{width:calc(100% + 28px);margin-inline:-14px;font-size:14px}th,td{padding-inline:5px}th:first-child,td:first-child{padding-left:14px}th:last-child,td:last-child{padding-right:14px}.bar{margin-inline:-14px;padding-inline:14px}td button{padding:5px 10px}td input[type=number]{width:58px;padding-inline:7px}td select{padding-inline:5px}}
 footer{max-width:1180px;margin:0 auto;padding:0 20px 24px;font-size:12px}
+#menu{position:fixed;z-index:8;min-width:200px;max-width:min(460px,90vw);background:#05141d;border:1px solid var(--edge);border-top:2px solid var(--go);padding:4px}#menu[hidden]{display:none}#menu button{display:flex;gap:12px;align-items:baseline;width:100%;padding:8px 12px;background:none;border:0;border-radius:0;text-align:left;font-weight:400;white-space:normal}#menu button:hover,#menu button:focus-visible{background:#21495f}#menu small{flex:none;min-width:4.5em;color:var(--dim)}
 #toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:9;max-width:90vw;background:#05141d;border:1px solid var(--edge);border-top:2px solid var(--go);padding:11px 22px}
 </style>
 </head>
@@ -99,12 +100,12 @@ footer{max-width:1180px;margin:0 auto;padding:0 20px 24px;font-size:12px}
     <div class="note bad" id="lost" hidden>画面和前面接不上：滚得太快，或中途换了筛选。请往回滚几行，直到这条提示消失。</div>
     <div class="recent" id="recent"></div>
     <ol class="dim">
-      <li>在游戏里打开卡组编辑，筛选出已持有的 UR 和 SR，列表拉到最顶端。R 和 N 不记录。</li>
-      <li>点“开始录制”，会切到游戏窗口；没切过去就自己点一下游戏。约 1 秒后鼠标会移到卡片列表上，开始自动往下滚。</li>
+      <li>在游戏里打开卡组编辑，筛选出已持有的 UR 和 SR。R 和 N 不记录。</li>
+      <li>点“开始录制”，会切到游戏窗口；没切过去就自己点一下游戏。约 1 秒后鼠标会移到卡片列表上，先回到列表最顶端，再自动往下滚。</li>
       <li>想暂停：把鼠标移出卡片列表，或切到别的窗口。移回去就继续。</li>
       <li>滚到底会响一声。没有问题就自动保存，并列出这次的变化；有没确认的卡才需要你看一下。</li>
       <li>拿不准的卡（卡名、张数或加工，主要是超框）会左键点开，读左侧详情栏。不按键，也不碰分解和生成按钮。取消勾选就不点，留给你确认。</li>
-      <li>不想自动滚动就取消勾选，自己滚：每次 3～4 行，停半秒左右。</li>
+      <li>不想自动滚动就取消勾选，自己从列表最顶端开始滚：每次 3～4 行，停半秒左右。</li>
     </ol>
   </div>
 </section>
@@ -146,7 +147,7 @@ footer{max-width:1180px;margin:0 auto;padding:0 20px 24px;font-size:12px}
     <div class="status" id="advsum"></div>
     <p class="dim" id="advnote" style="margin:0 0 10px"></p>
     <details id="chk" open><summary>核对可分解数量</summary>
-      <p class="dim" style="max-width:70ch">预组和赠送的卡不能分解，只有游戏左侧详情栏会写「分解可」几张。工具从那里读取。先在游戏里打开卡组编辑，筛选出已持有的这个稀有度，列表拉到最顶端。</p>
+      <p class="dim" style="max-width:70ch">预组和赠送的卡不能分解，只有游戏左侧详情栏会写「分解可」几张。工具从那里读取。先在游戏里打开卡组编辑，筛选出已持有的这个稀有度。自动核对会先回到列表最顶端。</p>
       <div class="row"><button class="go" id="chkauto">自动核对</button><button id="chkwatch">我自己点，工具只读</button><button id="chkstop" hidden>停止核对</button><label class="ck"><input type="checkbox" id="redo">已核对的也重来</label></div>
       <p class="dim" style="max-width:70ch">自动核对会在卡片列表里逐张左键点选建议分解的卡，不按键，也不碰分解和生成按钮。发现卡组张数变化会立刻停下。移开鼠标或切走窗口可暂停。</p>
     </details>
@@ -169,7 +170,7 @@ footer{max-width:1180px;margin:0 auto;padding:0 20px 24px;font-size:12px}
 </section>
 </main>
 <footer class="dim">MD 持有卡记录 <span id="ver"></span>。非官方工具，与 KONAMI 无关。自动滚动和自动核对会向游戏发送鼠标操作，是否符合游戏条款请自行判断。卡图和卡名来自 YGOPro3 的公开资源包或你自己的 YGOPro，本工具与它们没有合作关系，版权归各自权利人。投入率数据来自 masterduelmeta.com。</footer>
-<div id="toast" role="status" hidden></div>
+<div id="menu" role="menu" hidden></div><div id="toast" role="status" hidden></div>
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const LANG=document.documentElement.lang,TEXTS=/*TEXTS*/{};
@@ -182,13 +183,16 @@ const nm=x=>ORDER.map(k=>x[k]).find(Boolean)||x.card||'',sub=x=>x[ORDER[1]]===nm
 $('#lang').onchange=async e=>{await fetch('/api/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({language:e.target.value})});location.reload()};
 let last=null,ended=false,editing=Promise.resolve(),review=[],col=[],shown=200,hadReview=0;
 async function api(path,body){const r=await fetch('/api/'+path,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json();if(!r.ok)throw Error(j.error||r.status);return j}
+// The names of a card, for the copy menu.
+const names=x=>` title="${T('右键复制卡名')}"`+['ja','cn','en'].map(k=>x[k]?` data-${k}="${esc(x[k])}"`:'').join('');
+async function copy(t){try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();const ok=document.execCommand('copy');a.remove();if(!ok)throw Error(T('复制失败'))}toast(T('已复制：{0}',t))}
 function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,4000)}
 const act=f=>async(...a)=>{try{await f(...a)}catch(e){toast(e.message)}};
 function tab(n){for(const b of document.querySelectorAll('[data-tab]')){const on=b.dataset.tab===n;b.setAttribute('aria-selected',on);$('#'+b.dataset.tab).hidden=!on}
  if(n==='rev')act(loadReview)();if(n==='col')act(loadCol)();if(n==='adv')act(async()=>{await api('sync',{auto:true});await loadAdv()})()}
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
 let changing=false,wasBusy=false;
-const MSG={starting:T('准备中…'),ok:T('正在录制'),paused:T('已暂停：请切回游戏窗口'),no_window:T('没找到 masterduel 窗口，请先启动游戏'),minimized:T('游戏窗口被最小化了'),too_small:T('游戏窗口太小，请放大'),bad_shape:T('画面比例不支持'),done:T('截图已处理完，请点“停止并识别结果”'),error:T('录制出错'),auto:T('正在自动滚动'),auto_ready:T('准备接管鼠标滚轮…'),auto_hold:T('已暂停：把鼠标移回卡片列表就继续'),covered:T('已暂停：有别的窗口挡住了卡片列表'),no_list:T('没看到卡片列表，请打开卡组编辑'),finished:T('已滚到底'),past:T('后面连续几屏都没有 UR 和 SR，已停下'),no_move:T('列表没有滚动。如果卡片不止一屏，请试试以管理员身份运行本工具，或取消“自动滚动”'),stuck:T('往回滚了几次仍接不上，已停下。可以先识别已有结果，或重新录制'),stopped:T('已停止'),idle:T('未在录制')};
+const MSG={rewind:T('正在回到列表最顶端'),starting:T('准备中…'),ok:T('正在录制'),paused:T('已暂停：请切回游戏窗口'),no_window:T('没找到 masterduel 窗口，请先启动游戏'),minimized:T('游戏窗口被最小化了'),too_small:T('游戏窗口太小，请放大'),bad_shape:T('画面比例不支持'),done:T('截图已处理完，请点“停止并识别结果”'),error:T('录制出错'),auto:T('正在自动滚动'),auto_ready:T('准备接管鼠标滚轮…'),auto_hold:T('已暂停：把鼠标移回卡片列表就继续'),covered:T('已暂停：有别的窗口挡住了卡片列表'),no_list:T('没看到卡片列表，请打开卡组编辑'),finished:T('已滚到底'),past:T('后面连续几屏都没有 UR 和 SR，已停下'),no_move:T('列表没有滚动。如果卡片不止一屏，请试试以管理员身份运行本工具，或取消“自动滚动”'),stuck:T('往回滚了几次仍接不上，已停下。可以先识别已有结果，或重新录制'),stopped:T('已停止'),idle:T('未在录制')};
 const day=s=>new Date(s).toLocaleDateString(LANG,LANG==='en-US'?{dateStyle:'medium'}:{}),useText=m=>T('{0}～{1} 的 {2} 副上位卡组，同步于 {3}',day(m.from),day(m.to),m.decks,day(m.synced));
 function drawData(s){const L=s.library,f=s.fetching,u=s.usage,c=s.card_check,busy=!!f||s.loading||u.syncing;
  $('#newdot').hidden=c!=='new';$('#upall').disabled=!L||busy||s.recording||s.review>0;
@@ -235,9 +239,15 @@ const reviewSum=()=>$('#revsum').textContent=T('共 {0} 格，{1} 格存疑',rev
 // Rows changed here stay in the list, so a number can be changed again.
 function drawReview(){const list=$('#onlyflag').checked?review.filter(x=>bad(x)||touched.has(x.i)):review;reviewSum();
  $('#revrows').innerHTML=list.map(x=>`<tr data-i="${x.i}"><td><img class="shot" src="/tile/${x.i}" alt="" loading="lazy"></td><td><img class="pic" src="/pic/${x.art}" alt="" loading="lazy"></td>
- <td class="name">${nameCell(x)}</td>
+ <td class="name"${names(x)}>${nameCell(x)}</td>
  <td><span class="tag ${x.rarity}">${x.rarity}</span></td><td class="dim">${KIND[x.kind]}</td><td><select aria-label="${esc(nm(x))} ${T('加工')}">${Object.keys(FIN).map(k=>`<option value="${k}"${k===x.finish?' selected':''}>${FIN[k]}</option>`).join('')}</select></td><td>${x.has_count?`<img class="num" src="/count/${x.i}" alt="" loading="lazy">`:`<span class="dim">${T('没拍到')}</span>`}</td>
  <td><input type="number" min="1" max="999" value="${x.count}" aria-label="${esc(nm(x))} ${T('张数')}"></td><td class="find"><input class="s" placeholder="${T('输入卡名')}" aria-label="${T('更正卡名')}"><ul hidden></ul></td></tr>`).join('')||`<tr><td colspan="9" class="dim">${T('没有存疑的格子，可以直接保存。')}</td></tr>`}
+const menu=$('#menu'),closeMenu=()=>{menu.hidden=true};
+document.addEventListener('contextmenu',e=>{closeMenu();const cell=e.target.closest('td.name,td:has(>.pic)')?.closest('tr').querySelector('td.name');if(!cell||e.target.closest('button'))return;e.preventDefault();
+ const label={ja:T('日文名'),cn:T('中文名'),en:T('英文名')};menu.innerHTML=Object.keys(label).filter(k=>cell.dataset[k]).map(k=>`<button role="menuitem" data-t="${esc(cell.dataset[k])}"><small>${label[k]}</small>${esc(cell.dataset[k])}</button>`).join('');if(!menu.innerHTML)return;
+ menu.hidden=false;const b=cell.getBoundingClientRect(),x=e.clientX||b.left,y=e.clientY||b.bottom;menu.style.left=Math.max(4,Math.min(x,document.documentElement.clientWidth-menu.offsetWidth-4))+'px';menu.style.top=Math.max(4,Math.min(y,innerHeight-menu.offsetHeight-4))+'px';menu.querySelector('button').focus({preventScroll:true})});
+menu.onclick=act(async e=>{const b=e.target.closest('button');if(!b)return;closeMenu();await copy(b.dataset.t)});
+document.addEventListener('pointerdown',e=>{if(!menu.contains(e.target))closeMenu()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});for(const t of['scroll','resize','blur'])addEventListener(t,closeMenu);
 $('#onlyflag').onchange=()=>{touched.clear();drawReview()};
 const item=el=>review.find(x=>x.i===+el.closest('tr').dataset.i);
 // One at a time and in order: the arrows of a number field send a change per click.
@@ -250,7 +260,7 @@ $('#save').onclick=act(async()=>{await editing;const f=review.filter(bad).length
  if(f&&!confirm(T('还有 {0} 格存疑，仍要保存吗？',f)))return;await api('save',{});tab('rev');scrollTo(0,0)});
 $('#discard').onclick=act(async()=>{if(confirm(T('丢弃这次识别结果？收藏不会改变。'))){await api('discard',{});tab('rec')}});
 const KINDS={new:T('新增'),more:T('变多'),fewer:T('变少'),finish:T('加工变化'),gone:T('移除')},cnt=v=>v==null?'—':Array.isArray(v)?v.join('/'):T('共 {0} 张',v);
-const lastCells=x=>`<td><img class="pic" src="/pic/${x.art||x.card}" alt="" loading="lazy"></td><td class="name">${esc(nm(x))}<small>${esc(sub(x))}</small></td><td><span class="tag ${x.rarity}">${x.rarity}</span></td><td class="dim">${KIND[x.kind_art]}</td>`;
+const lastCells=x=>`<td><img class="pic" src="/pic/${x.art||x.card}" alt="" loading="lazy"></td><td class="name"${names(x)}>${esc(nm(x))}<small>${esc(sub(x))}</small></td><td><span class="tag ${x.rarity}">${x.rarity}</span></td><td class="dim">${KIND[x.kind_art]}</td>`;
 function drawLast(){const c=last.changes,n=k=>c.filter(x=>x.kind===k).length;
  $('#lastsum').textContent=T('已保存 {0} 种卡',last.cards);$('#lasttime').textContent=last.time;
  $('#part').hidden=last.whole;$('#miss').hidden=!last.missing.length;$('#missall').checked=false;$('#missdrop').disabled=true;
@@ -271,7 +281,7 @@ function drawCol(){const q=norm($('#q').value),r=$('#rar').value,l=col.filter(x=
  const un=l.filter(x=>!x.arts.length).length;
  $('#colsum').textContent=col.length?T('{0} 种，{1} 张',g.size,l.reduce((a,x)=>a+x.count,0))+(un?T('。其中 {0} 种还没区分普卡、闪卡、皇家，重新录制一次就会补上',un):''):T('收藏还是空的，先录制一次。');
  $('#colrows').innerHTML=[...g.values()].slice(0,shown).map(v=>{const x=v[0],L=v.flatMap(y=>y.arts.length?y.arts.map((a,i)=>({y,a,l:artLabel(y,i)})):[{y,l:T('未区分')}]),each=f=>L.map(o=>`<div class="ln">${f(o)}</div>`).join(''),up=v.map(y=>y.updated).sort().pop();
-  return `<tr><td><img class="pic" src="/pic/${x.card}" alt="" loading="lazy"></td><td class="name">${esc(nm(x))}<small>${esc(sub(x))}</small></td><td>${each(({y})=>`<span class="tag ${y.rarity}">${y.rarity}</span>`)}</td><td class="dim">${each(({y,a,l})=>(a&&a.art!==y.card?`<img src="/pic/${a.art}" alt="" loading="lazy">`:'')+l)}</td><td>${each(({y,a,l})=>`<input data-c="${y.card}" data-r="${y.rarity}" data-a="${a?a.art:y.card}" value="${a?a.counts.join('/'):''}" placeholder="${T('共 {0} 张',y.count)}" inputmode="numeric" aria-label="${esc(nm(y))} ${y.rarity} ${l} ${T('普卡/闪卡/皇家')}">`)}</td><td class="cut">${v.reduce((a,y)=>a+y.count,0)}</td><td class="dim" title="${esc(up)}">${esc(up.slice(0,10))}</td></tr>`}).join('');
+  return `<tr><td><img class="pic" src="/pic/${x.card}" alt="" loading="lazy"></td><td class="name"${names(x)}>${esc(nm(x))}<small>${esc(sub(x))}</small></td><td>${each(({y})=>`<span class="tag ${y.rarity}">${y.rarity}</span>`)}</td><td class="dim">${each(({y,a,l})=>(a&&a.art!==y.card?`<img src="/pic/${a.art}" alt="" loading="lazy">`:'')+l)}</td><td>${each(({y,a,l})=>`<input data-c="${y.card}" data-r="${y.rarity}" data-a="${a?a.art:y.card}" value="${a?a.counts.join('/'):''}" placeholder="${T('共 {0} 张',y.count)}" inputmode="numeric" aria-label="${esc(nm(y))} ${y.rarity} ${l} ${T('普卡/闪卡/皇家')}">`)}</td><td class="cut">${v.reduce((a,y)=>a+y.count,0)}</td><td class="dim" title="${esc(up)}">${esc(up.slice(0,10))}</td></tr>`}).join('');
  $('#more').hidden=g.size<=shown}
 $('#q').oninput=$('#rar').onchange=()=>{shown=200;drawCol()};$('#more').onclick=()=>{shown+=400;drawCol()};
 $('#colrows').onchange=act(async e=>{const d=e.target.dataset,m=e.target.value.normalize('NFKC').match(/^\s*(\d{1,3})\s*\/\s*(\d{1,3})\s*\/\s*(\d{1,3})\s*$/);
@@ -298,7 +308,7 @@ function drawAdv(){const R=$('#advrar').value,on=adv.filter(x=>!x.locked),sum=l=
  $('#advwhy').textContent=reason?WHY[reason][2]:'';
  const pc=v=>v==null?'—':v===0?'0':v<.1?'<0.1%':v.toFixed(1)+'%';
  $('#advrows').innerHTML=adv.filter(x=>x.reason===reason).map(x=>`<tr data-c="${x.card}" class="${x.locked?'locked':x.checked&&!x.can?'none':''}"><td><img class="pic" src="/pic/${x.card}" alt="" loading="lazy"></td>
- <td class="name">${esc(nm(x))}<small>${esc(sub(x))}</small>${x.ban?`<span class="mini">${esc({'Forbidden':T('禁止'),'Limited 1':T('限制'),'Limited 2':T('准限制')}[x.ban]||x.ban)}</span> `:''}${x.alt?`<span class="mini w">${T('有异画，分解前看清')}</span>`:''}</td>
+ <td class="name"${names(x)}>${esc(nm(x))}<small>${esc(sub(x))}</small>${x.ban?`<span class="mini">${esc({'Forbidden':T('禁止'),'Limited 1':T('限制'),'Limited 2':T('准限制')}[x.ban]||x.ban)}</span> `:''}${x.alt?`<span class="mini w">${T('有异画，分解前看清')}</span>`:''}</td>
  <td>${T('{0} 张',x.count)}${x.arts.map((a,i)=>`<br><small class="dim" style="white-space:nowrap">${x.arts.length>1||a.art!==x.card?artLabel(x,i)+' ':''}${a.counts.join('/')}</small>`).join('')}${x.total>x.count?`<br><small class="dim">${T('含其他稀有度共 {0}',x.total)}</small>`:''}</td><td style="white-space:nowrap">${T('{0} 张',x.cut)}</td><td><span class="cut">${x.free==null?T('未核对'):x.can}</span>${x.free==null?'':`<br><small class="dim">${x.checked?'':T('部分核对 ')}${x.dust?T('{0} 尘',x.dust):''}</small>`}</td><td><input type="number" min="0" max="${x.count}" value="${x.free??''}" placeholder="—" title="${T('这张卡总共可分解几张，可以手动填')}" aria-label="${esc(nm(x))} ${T('总共可分解张数')}"></td>
  <td title="${esc(x.types.join(SEP))}">${pc(x.rate)}${x.max?`<br><small class="dim">${T('最多带 {0} 张',x.max)}</small>`:''}</td><td>${pc(x.recent)}${x.official!=null?`<br><small class="dim">${T('官方 {0}%',x.official)}</small>`:''}</td><td class="dim types" title="${esc(x.types.join(SEP))}">${esc(x.types.join(SEP))}</td>
  <td><button aria-pressed="${x.locked}">${x.locked?T('取消保留'):T('保留')}</button></td></tr>`).join('')}
@@ -309,7 +319,7 @@ $('#advrows').onchange=act(async e=>{const c=+e.target.closest('tr').dataset.c,v
 const startCheck=auto=>act(async()=>{await api('check',{rarity:$('#advrar').value,auto,redo:$('#redo').checked});toast(auto?T('已开始，请切回游戏窗口'):T('请切回游戏，逐张点选要核对的卡'))});
 $('#chkauto').onclick=startCheck(true);$('#chkwatch').onclick=startCheck(false);
 $('#chkstop').onclick=act(async()=>{await api('stop',{});await loadAdv()});
-const CHK={finished:T('核对完成'),past:T('核对完成'),auto:T('正在核对'),watching:T('正在读取'),no_panel:T('没读到详情栏，请在卡组编辑里点选一张卡'),click_failed:T('连续 3 张点了之后没读到对应详情，已停下。可以改用“我自己点”'),deck_changed:T('卡组张数变了，已停下。请不要保存卡组，退出编辑就能还原'),left_list:T('卡片列表不见了，已停下'),stopped:T('已停止')};
+const CHK={rewind:T('正在回到列表最顶端'),finished:T('核对完成'),past:T('核对完成'),auto:T('正在核对'),watching:T('正在读取'),no_panel:T('没读到详情栏，请在卡组编辑里点选一张卡'),click_failed:T('连续 3 张点了之后没读到对应详情，已停下。可以改用“我自己点”'),deck_changed:T('卡组张数变了，已停下。请不要保存卡组，退出编辑就能还原'),left_list:T('卡片列表不见了，已停下'),stopped:T('已停止')};
 let chkWas=false,chkEnd='',chkN=-1;
 function drawCheck(s){const c=s.check,on=s.checking,end=['finished','past','click_failed','deck_changed','left_list','stuck','no_move','error'].includes(s.status);
  $('#chkauto').disabled=$('#chkwatch').disabled=s.recording||s.review>0;$('#chkstop').hidden=!on;

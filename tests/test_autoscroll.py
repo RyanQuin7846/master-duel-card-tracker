@@ -86,6 +86,10 @@ def play(game, library, tick=None):
     return result, got, log
 
 
+def downs(game):
+    return sum(n < 0 for n in game.wheels)
+
+
 def expected(game):
     return {(i // 6, i % 6): c for i, c in enumerate(game.cards)}
 
@@ -101,19 +105,19 @@ def test_scrolls_back_after_a_jump(library):
     game, done = FakeGame(library, 110), []
 
     def jump(g):
-        if len(g.wheels) == 3 and not done:
+        if downs(g) == 3 and not done:
             done.append(1)
             g.target = min(g.limit, g.target + 700)
 
     result, got, _ = play(game, library, jump)
-    assert result == "finished" and any(n > 0 for n in game.wheels) and got == expected(game)
+    assert result == "finished" and any(n > 0 for n in game.wheels[game.wheels.index(-1):]) and got == expected(game)
 
 
 def test_moving_the_mouse_away_pauses(library):
     game, held = FakeGame(library, 110, rows=8), []
 
     def away(g):
-        if len(g.wheels) == 1:
+        if downs(g) == 1:
             held.append(1)
             g.pointer = (200, 200) if len(held) < 6 else (1000, 400)
 
@@ -143,7 +147,36 @@ def test_ignored_wheel_is_reported(library):
 
 def test_stops_after_the_wanted_rarities(library):
     game = FakeGame(library, 110)
-    result = AutoScroller(game.grab, game, lambda img: {"rows": 4, "placed": True, "pos": len(game.wheels), "loading": False,
-                                                        "wanted": len(game.wheels) < 2},
+    result = AutoScroller(game.grab, game, lambda img: {"rows": 4, "placed": True, "pos": downs(game), "loading": False,
+                                                        "wanted": downs(game) < 2},
                           game.wait, lambda s: None, lambda: game.now).run()
-    assert result == "past" and len(game.wheels) == 6
+    assert result == "past" and downs(game) == 6
+
+
+@pytest.mark.parametrize("notch, load_time", [(110, 0.5), (30, 1.6)])
+def test_starts_at_the_top_wherever_the_list_was(library, notch, load_time):
+    game = FakeGame(library, notch, load_time=load_time)
+    game.y = game.target = game.limit  # left at the end by the last run
+    result, got, log = play(game, library)
+    assert result == "finished" and got == expected(game) and "rewind" in log
+
+
+def test_going_to_the_top_pauses_with_the_mouse(library):
+    game = FakeGame(library, 30)
+    game.y = game.target = game.limit
+    wheel, place = game.wheel, game.place
+
+    def leave(n):
+        wheel(n)
+        if len(game.wheels) == 2:
+            game.pointer, game.left = (200, 200), game.now
+
+    def grab(real=game.grab):
+        if game.pointer == (200, 200) and game.now > game.left + 3:
+            assert len(game.wheels) == 2  # nothing was sent meanwhile
+            place((1000, 400))
+        return real()
+
+    game.wheel, game.grab = leave, grab
+    result, got, log = play(game, library)
+    assert "auto_hold" in log and result == "finished" and got == expected(game)

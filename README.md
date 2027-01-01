@@ -25,14 +25,15 @@ Windows 桌面程序，界面有中文、日本語、English。[English](#englis
 需要 64 位 Windows 10/11。首次启动要联网，或者本机装有带卡图的 YGOPro。
 
 1. 解压发布包，双击 `MDCardTracker.exe`。没装 YGOPro 时会自动下载卡片数据，只需一次。
-2. 在游戏里打开卡组编辑，筛选出已持有的 UR 和 SR，列表拉到最顶端。
-3. 点“开始录制”，切回游戏。约 1 秒后开始自动往下滚：读清一屏才滚下一屏，接不上会自己往回滚。
+2. 在游戏里打开卡组编辑，筛选出已持有的 UR 和 SR。
+3. 点“开始录制”，切回游戏。约 1 秒后先回到列表最顶端，再自动往下滚：读清一屏才滚下一屏，接不上会自己往回滚。
    把鼠标移出卡片列表或切走窗口就暂停，移回去或切回来继续。
 4. 滚到底会响一声。没有漏行、也没有拿不准的卡，就自动保存，并在“结果”页列出这次的变化；否则在那里看一下没确认的卡，再保存。
 
-取消勾选“自动滚动”可以自己滚：每次 3～4 行，停半秒左右，到底后点“停止并识别结果”。
+取消勾选“自动滚动”可以自己从列表最顶端开始滚：每次 3～4 行，停半秒左右，到底后点“停止并识别结果”。
 
 收藏里有、这次却没出现的卡不会自动移除，“结果”页会列出来让你选。中途停下的录制只更新录到的卡。
+想在游戏里核对某张卡，就右键点它的卡名或卡图，选日文名、中文名或英文名复制，再粘贴到游戏的搜索框。
 “撤销这次保存”会回到最近一次保存之前，只能退一步，保存后手动改过的张数也会撤回。
 还有没确认的卡时关闭程序，这次录制的内容会丢失。
 
@@ -64,7 +65,7 @@ Windows 桌面程序，界面有中文、日本語、English。[English](#englis
 - 计入合计：超过 3 张的、90 天内没人用的、没有卡组带到那么多张的。
 - 只列出不计入：投入率低于 0.5% 的冷门卡、异画版、实装不到 60 天的新卡。
 - 预组和赠送的卡不能分解，要用“核对可分解数量”从游戏左侧详情栏读取：
-  - **自动核对**：在卡片列表里逐张左键点选建议分解的卡。只在列表范围内点，不碰分解和生成按钮；卡组张数一变、列表消失或连续读不到就停下。
+  - **自动核对**：先回到列表最顶端，再在卡片列表里逐张左键点选建议分解的卡。只在列表范围内点，不碰分解和生成按钮；卡组张数一变、列表消失或连续读不到就停下。
   - **我自己点，工具只读**：不向游戏发送任何输入。
   - 也可以在表格里手动填。收藏张数变化后，旧的核对结果自动作废。
 - 不想分解的卡点“保留”。工具只给建议，分解要在游戏里自己操作。
@@ -120,8 +121,8 @@ uv run python -m mdtool --replay <截图文件夹>
 A Windows app that records the UR and SR cards you own in Yu-Gi-Oh! Master Duel by reading the screen, and suggests which ones you can dismantle based on how often top decks use them.
 
 1. Start `MDCardTracker.exe`. On first start it downloads card pictures and names (about 190 MB), or reads an existing YGOPro installation.
-2. In the game, open the deck editor, filter for the UR and SR cards you own, and scroll to the top.
-3. Press **Start recording**. The app scrolls the list, clicks unclear cards to read the detail panel, and saves the result when nothing is left in doubt. You see what changed and can undo the save.
+2. In the game, open the deck editor, and filter for the UR and SR cards you own.
+3. Press **Start recording**. The app goes to the top of the list, scrolls down, clicks unclear cards to read the detail panel, and saves the result when nothing is left in doubt. You see what changed and can undo the save.
 
 Collections can be exported as CSV, JSON or Markdown. The app does not read game memory or change game files, but scrolling and clicking do send mouse input to the game; judge for yourself whether its terms allow that, or turn both off. The game must run at 16:9. Unofficial, not connected with KONAMI.
 
@@ -130,7 +131,7 @@ Collections can be exported as CSV, JSON or Markdown. The app does not read game
 遊戯王マスターデュエルで所持している UR と SR を画面から読み取って記録し、上位デッキの採用率をもとに分解候補を示す Windows アプリです。
 
 1. `MDCardTracker.exe` を起動します。初回はカード画像とカード名（約 190 MB）をダウンロードします。YGOPro があれば、そのデータを読み込みます。
-2. ゲームでデッキ編集を開き、所持している UR と SR に絞り込んで、リストを一番上に戻します。
-3. 「記録を開始」を押すと、リストを自動でスクロールし、はっきりしないカードはクリックして詳細欄を読み取ります。問題がなければ自動で保存します。変化の一覧を確認でき、保存の取り消しもできます。
+2. ゲームでデッキ編集を開き、所持している UR と SR に絞り込みます。
+3. 「記録を開始」を押すと、リストの一番上に戻ってから自動でスクロールし、はっきりしないカードはクリックして詳細欄を読み取ります。問題がなければ自動で保存します。変化の一覧を確認でき、保存の取り消しもできます。
 
 所持カードは CSV、JSON、Markdown で書き出せます。ゲームのメモリは読み取らず、ファイルも変更しませんが、スクロールとクリックではゲームにマウス操作を送ります。利用規約に反しないかはご自身で判断してください。どちらもオフにできます。画面は 16:9 に対応しています。非公式ツールで、KONAMI とは関係ありません。

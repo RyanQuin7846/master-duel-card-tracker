@@ -72,6 +72,12 @@ def rarity_of(patch):
     return None
 
 
+def still_loading(img):
+    """Whether any card picture on the screen hasn't loaded."""
+    spots = [(round(top), round(X0 + DX * c)) for top in find_rows(img) for c in range(COLS)]
+    return any(rarity_at(img, x, y) and is_loading(img[y:y + CARD_H, x:x + CARD_W]) for y, x in spots)
+
+
 def is_loading(tile):
     """The game shows near-black art until a card picture has loaded.
 
